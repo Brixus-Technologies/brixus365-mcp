@@ -16,7 +16,7 @@ If the image is a file on your machine or in your code sandbox (you generated it
 to you), use \`brixus_create_image_upload\` instead. Never paste image data as base64 into a tool call.
 
 Brixus365 downloads the image itself, so the URL must open without signing in and point at the image
-file, not a page that shows it. JPEG, PNG, GIF or WebP, up to 5MB; large images are resized to 2000px.
+file, not a page that shows it. JPEG, PNG, GIF or WebP, up to 5MB; large JPEG, PNG and WebP images are resized to 2000px.
 An image already on assets.brixus365.com can be used as it is. Limit: 60 image uploads per hour for the
 account (this tool and \`brixus_create_image_upload\` together).
 

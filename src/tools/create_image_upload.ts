@@ -42,7 +42,7 @@ Requires \`templates:write\` API key scope.`,
         const curlCommand = `curl -sS -F "file=@<path-to-image>" "${link.uploadUrl}"`;
         const text =
           `Upload link ready (works once, expires ${link.expiresAt}). Run, replacing <path-to-image>:\n\n` +
-          `${curlCommand}\n\nThen put the returned cdnUrl into EmailImage.src or EmailHero.imageUrl.`;
+          `${curlCommand}\n\nThen put the returned cdnUrl into EmailImage content.src or EmailHero content.imageUrl.`;
         return {
           content: [{ type: "text" as const, text }],
           structuredContent: { uploadUrl: link.uploadUrl, expiresAt: link.expiresAt, curlCommand },
