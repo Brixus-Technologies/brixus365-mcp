@@ -11,8 +11,8 @@ export const DEFAULT_API_BASE_URL = "https://app.brixus365.com/api/v1";
  *
  * Two more lists in the Brixus365 app repo must agree with this one:
  * `MCP_AVAILABLE_SCOPES` (backend/app/api/v1/endpoints/oauth_mcp.py) and the
- * consent page (frontend/src/pages/oauth/consent.tsx), which silently drops
- * any requested scope it does not list.
+ * consent page (frontend/src/pages/oauth/consent.tsx), which never grants a
+ * requested scope it does not list and shows it under "Not available".
  */
 export const OAUTH_SCOPES = [
   "emails:send",

@@ -23,9 +23,11 @@ https URL, use \`brixus_upload_image\` instead (one step). Never paste image dat
    (or \`brixus_create_email_template\`). The URL does not expire.
 
 JPEG, PNG, GIF or WebP, up to 5MB. If the upload is refused (wrong type, too big, expired) the link is used
-up: call this tool again for a new one. If your sandbox cannot reach the upload URL, host the image
-somewhere public and use \`brixus_upload_image\`. Limit: 60 image uploads per hour for the account (this
-tool and \`brixus_upload_image\` together).
+up: call this tool again for a new one. If the command can't reach the upload URL at all (a DNS or network
+error), your sandbox has no internet access: don't ask for another link, as every link counts toward the
+limit. In ChatGPT, pass the file to \`brixus_upload_image\` as \`file\` instead. Anywhere else, ask the
+user to upload the image in the Brixus365 editor and give you its URL. Limit: 60 image uploads per hour for
+the account (this tool and \`brixus_upload_image\` together).
 
 Requires \`templates:write\` API key scope.`,
       inputSchema: CreateImageUploadInputSchema,

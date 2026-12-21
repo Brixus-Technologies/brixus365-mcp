@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { BrixusClient } from "../../src/client.js";
 import { BrixusApiError } from "../../src/errors.js";
 import { UploadImageInputSchema } from "../../src/schemas/upload_image.js";
@@ -16,6 +19,13 @@ const ASSET = {
   fileType: "image/png",
   cdnUrl: "https://assets.example.test/tenants/t/assets/a/a.png",
   altText: "Red shoe",
+};
+
+const CHATGPT_FILE = {
+  download_url: "https://files.example.test/file_1?sig=abc",
+  file_id: "file_1",
+  mime_type: "image/png",
+  file_name: "image.png",
 };
 
 function register(client: Partial<BrixusClient>) {
@@ -55,6 +65,40 @@ describe("brixus_upload_image handler", () => {
     expect(uploadImageFromUrl).toHaveBeenCalledWith({ url: "https://images.example.test/shoe.png" });
   });
 
+  it("uploads a ChatGPT file through its download link", async () => {
+    const uploadImageFromUrl = vi.fn(async () => ASSET);
+    const { handler } = register({ uploadImageFromUrl });
+
+    const result = await handler({ file: CHATGPT_FILE, alt_text: "Red shoe" });
+
+    expect(uploadImageFromUrl).toHaveBeenCalledWith({ url: CHATGPT_FILE.download_url, alt_text: "Red shoe" });
+    expect(result.structuredContent).toEqual(ASSET);
+  });
+
+  it("refuses url and file together, and neither, without calling the API", async () => {
+    const uploadImageFromUrl = vi.fn(async () => ASSET);
+    const { handler } = register({ uploadImageFromUrl });
+
+    for (const args of [{ url: "https://images.example.test/shoe.png", file: CHATGPT_FILE }, {}]) {
+      const result = await handler(args);
+      expect(result.isError).toBe(true);
+      expect(result.content![0]!.text).toContain("exactly one of");
+    }
+    expect(uploadImageFromUrl).not.toHaveBeenCalled();
+  });
+
+  it("refuses a file ChatGPT didn't hand over, without spending an upload", async () => {
+    const uploadImageFromUrl = vi.fn(async () => ASSET);
+    const { handler } = register({ uploadImageFromUrl });
+
+    for (const download_url of ["/mnt/data/image.png", "file:///tmp/a.png", "http://x.test/a.png", "https://x.test/" + "a".repeat(2040)]) {
+      const result = await handler({ file: { download_url, file_id: "file_1" } });
+      expect(result.isError).toBe(true);
+      expect(result.content![0]!.text).toContain("Don't retry");
+    }
+    expect(uploadImageFromUrl).not.toHaveBeenCalled();
+  });
+
   it("maps an API error to an isError result", async () => {
     const uploadImageFromUrl = vi.fn(async () => {
       throw new BrixusApiError(400, {
@@ -78,7 +122,34 @@ describe("UploadImageInputSchema", () => {
   it("schema refuses http and non-URLs", () => {
     expect(UploadImageInputSchema.safeParse({ url: "http://x.test/a.png" }).success).toBe(false);
     expect(UploadImageInputSchema.safeParse({ url: "not a url" }).success).toBe(false);
-    expect(UploadImageInputSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("takes a ChatGPT file, which needs its download_url and file_id", () => {
+    expect(UploadImageInputSchema.safeParse({ file: CHATGPT_FILE }).success).toBe(true);
+    expect(UploadImageInputSchema.safeParse({ file: { file_id: "file_1" } }).success).toBe(false);
+    // ChatGPT didn't swap the path for a file: refused, not uploaded
+    expect(UploadImageInputSchema.safeParse({ file: "/mnt/data/image.png" }).success).toBe(false);
+  });
+});
+
+describe("brixus_upload_image as clients see it", () => {
+  it("lists `file` the way ChatGPT requires for a file input", async () => {
+    const server = new McpServer({ name: "test", version: "0.0.0" });
+    registerUploadImageTool(server, {} as BrixusClient);
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+
+    const { tools } = await client.listTools();
+    const tool = tools.find((t) => t.name === "brixus_upload_image")!;
+    const file = (tool.inputSchema.properties as Record<string, { properties: object; required: string[] }>).file!;
+
+    // OpenAI rejects the tool unless all four are declared and exactly these two are required.
+    expect(Object.keys(file.properties).sort()).toEqual(["download_url", "file_id", "file_name", "mime_type"]);
+    expect([...file.required].sort()).toEqual(["download_url", "file_id"]);
+    expect(tool._meta).toEqual({ "openai/fileParams": ["file"] });
+    expect(tool.inputSchema.required ?? []).toEqual([]); // url or file, checked in the handler
+    await client.close();
   });
 });
 
