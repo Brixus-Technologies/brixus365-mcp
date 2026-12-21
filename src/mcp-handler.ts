@@ -31,6 +31,8 @@ import { registerSendCampaignTestTool } from "./tools/send_campaign_test.js";
 import { registerGetEmailComponentSchemaTool } from "./tools/get_email_component_schema.js";
 import { registerCreateEmailTemplateTool } from "./tools/create_email_template.js";
 import { registerUpdateEmailTemplateTool } from "./tools/update_email_template.js";
+import { registerUploadImageTool } from "./tools/upload_image.js";
+import { registerCreateImageUploadTool } from "./tools/create_image_upload.js";
 import { registerGetEmailTemplateTool } from "./tools/get_email_template.js";
 import { registerListContactsTool } from "./tools/list_contacts.js";
 import { registerGetContactTool } from "./tools/get_contact.js";
@@ -122,6 +124,8 @@ export function createServer(client: BrixusClient): McpServer {
   registerGetEmailComponentSchemaTool(server);
   registerCreateEmailTemplateTool(server, client);
   registerUpdateEmailTemplateTool(server, client);
+  registerUploadImageTool(server, client);
+  registerCreateImageUploadTool(server, client);
   registerGetEmailTemplateTool(server, client);
 
   // Contacts

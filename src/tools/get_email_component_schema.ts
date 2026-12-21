@@ -104,7 +104,11 @@ const COMPONENT_SCHEMAS: Record<string, object> = {
     zones: [],
     props: {
       content: {
-        src: { type: "string", description: "Image URL" },
+        src: {
+          type: "string",
+          description:
+            "Image URL (public https). For your own image, upload it with brixus_upload_image (from a URL) or brixus_create_image_upload (from a file) and use the returned cdnUrl.",
+        },
         alt: { type: "string", description: "Alt text" },
         href: { type: "string", optional: true, description: "Optional link URL" },
       },
@@ -140,7 +144,11 @@ const COMPONENT_SCHEMAS: Record<string, object> = {
     zones: [],
     props: {
       content: {
-        imageUrl: { type: "string", description: "Hero image URL" },
+        imageUrl: {
+          type: "string",
+          description:
+            "Hero image URL (public https). For your own image, upload it with brixus_upload_image or brixus_create_image_upload and use the returned cdnUrl.",
+        },
         imageAlt: { type: "string", description: "Alt text" },
       },
       styling: {
