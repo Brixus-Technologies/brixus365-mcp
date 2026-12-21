@@ -50,4 +50,23 @@ describe("brixus_get_email_component_schema handler", () => {
     expect(result.content[0]!.text).toContain("Unknown component");
     expect(result.content[0]!.text).toContain("FakeComponent");
   });
+
+  it("image fields point at the upload tools", async () => {
+    const mock = makeMockServer();
+    registerGetEmailComponentSchemaTool(
+      mock as unknown as Parameters<typeof registerGetEmailComponentSchemaTool>[0],
+    );
+    const result = await mock.lastHandler()({});
+    const components = result.structuredContent!.components as Record<
+      string,
+      { props: { content: Record<string, { description: string }> } }
+    >;
+    const src = components.EmailImage!.props.content.src!.description;
+    const imageUrl = components.EmailHero!.props.content.imageUrl!.description;
+    for (const description of [src, imageUrl]) {
+      expect(description).toContain("brixus_upload_image");
+      expect(description).toContain("brixus_create_image_upload");
+      expect(description).toContain("cdnUrl");
+    }
+  });
 });

@@ -548,3 +548,50 @@ describe("BrixusClient.updateForm", () => {
     expect(JSON.parse(init.body as string)).toEqual({ name: "Only the name" });
   });
 });
+
+describe("BrixusClient image uploads", () => {
+  function lastCall(fetchFn: typeof fetch): [string, RequestInit] {
+    return (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
+  }
+
+  it("posts camelCase altText to upload-from-url", async () => {
+    const fetchFn = vi.fn(async () => okResponse({ cdnUrl: "https://cdn.test/a.png" })) as unknown as typeof fetch;
+    const result = await makeClient(fetchFn).uploadImageFromUrl({
+      url: "https://images.example.test/a.png",
+      alt_text: "Red shoe",
+    });
+    const [url, init] = lastCall(fetchFn);
+    expect(url).toBe("https://api.example.test/api/v1/assets/upload-from-url");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({
+      url: "https://images.example.test/a.png",
+      altText: "Red shoe",
+    });
+    expect(result).toEqual({ cdnUrl: "https://cdn.test/a.png" });
+  });
+
+  it("omits altText when absent", async () => {
+    const fetchFn = vi.fn(async () => okResponse({})) as unknown as typeof fetch;
+    await makeClient(fetchFn).uploadImageFromUrl({ url: "https://images.example.test/a.png" });
+    const [, init] = lastCall(fetchFn);
+    expect(JSON.parse(init.body as string)).toEqual({ url: "https://images.example.test/a.png" });
+  });
+
+  it("posts to upload-links and returns uploadUrl and expiresAt", async () => {
+    const link = { uploadUrl: "https://app.test/api/v1/public/asset-uploads/tok", expiresAt: "2026-12-21T10:10:00Z" };
+    const fetchFn = vi.fn(async () => okResponse(link)) as unknown as typeof fetch;
+    const result = await makeClient(fetchFn).createImageUploadLink({ alt_text: "Logo" });
+    const [url, init] = lastCall(fetchFn);
+    expect(url).toBe("https://api.example.test/api/v1/assets/upload-links");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({ altText: "Logo" });
+    expect(result).toEqual(link);
+  });
+
+  it("sends an empty body object to upload-links when no alt_text is given", async () => {
+    const fetchFn = vi.fn(async () => okResponse({ uploadUrl: "u", expiresAt: "e" })) as unknown as typeof fetch;
+    await makeClient(fetchFn).createImageUploadLink();
+    const [, init] = lastCall(fetchFn);
+    expect(JSON.parse(init.body as string)).toEqual({});
+  });
+});
