@@ -38,19 +38,11 @@ Requires \`templates:write\` API key scope.`,
     },
     async (params: CreateImageUploadInput) => {
       try {
-        const link = await client.createImageUploadLink({
-          ...(params.alt_text !== undefined && { alt_text: params.alt_text }),
-        });
+        const link = await client.createImageUploadLink(params);
         const curlCommand = `curl -sS -F "file=@<path-to-image>" "${link.uploadUrl}"`;
-        const text = [
-          `Upload link ready. It works once and expires at ${link.expiresAt}.`,
-          "",
-          "Run this, replacing <path-to-image> with the image file's path:",
-          "",
-          curlCommand,
-          "",
-          'The response is JSON for the stored image. Put its "cdnUrl" into the template and save it.',
-        ].join("\n");
+        const text =
+          `Upload link ready (works once, expires ${link.expiresAt}). Run, replacing <path-to-image>:\n\n` +
+          `${curlCommand}\n\nThen put the returned cdnUrl into EmailImage.src or EmailHero.imageUrl.`;
         return {
           content: [{ type: "text" as const, text }],
           structuredContent: { uploadUrl: link.uploadUrl, expiresAt: link.expiresAt, curlCommand },

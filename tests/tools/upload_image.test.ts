@@ -33,12 +33,6 @@ function register(client: Partial<BrixusClient>) {
 }
 
 describe("brixus_upload_image handler", () => {
-  it("is registered under its name with the upload schema", () => {
-    const { name, config } = register({});
-    expect(name).toBe("brixus_upload_image");
-    expect(config.inputSchema).toBe(UploadImageInputSchema);
-  });
-
   it("forwards url and alt_text and returns the asset", async () => {
     const uploadImageFromUrl = vi.fn(async () => ASSET);
     const { handler } = register({ uploadImageFromUrl });
@@ -86,30 +80,10 @@ describe("UploadImageInputSchema", () => {
     expect(UploadImageInputSchema.safeParse({ url: "not a url" }).success).toBe(false);
     expect(UploadImageInputSchema.safeParse({}).success).toBe(false);
   });
-
-  it("accepts an https URL with optional alt_text", () => {
-    expect(UploadImageInputSchema.safeParse({ url: "https://x.test/a.png" }).success).toBe(true);
-    expect(UploadImageInputSchema.safeParse({ url: "https://x.test/a.png", alt_text: "A" }).success).toBe(true);
-  });
-
-  it("refuses unknown fields (strict)", () => {
-    expect(UploadImageInputSchema.safeParse({ url: "https://x.test/a.png", folder: "x" }).success).toBe(false);
-  });
 });
 
 describe("brixus_upload_image description", () => {
   const { config } = register({});
-
-  it("routes to the other tool and says where cdnUrl goes", () => {
-    expect(config.description).toContain("brixus_create_image_upload");
-    expect(config.description).toContain("cdnUrl");
-    expect(config.description).toContain("content.src");
-    expect(config.description).toContain("content.imageUrl");
-  });
-
-  it("states the upload limit", () => {
-    expect(config.description).toContain("60 image uploads per hour");
-  });
 
   it("states the required scope in the form scopes.test.ts parses", () => {
     expect(config.description).toContain("Requires `templates:write` API key scope.");

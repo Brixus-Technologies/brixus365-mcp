@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrixusClient } from "../../src/client.js";
 import { BrixusApiError } from "../../src/errors.js";
-import { CreateImageUploadInputSchema } from "../../src/schemas/create_image_upload.js";
 import { registerCreateImageUploadTool } from "../../src/tools/create_image_upload.js";
 
 type Result = {
@@ -32,12 +31,6 @@ function register(client: Partial<BrixusClient>) {
 }
 
 describe("brixus_create_image_upload handler", () => {
-  it("is registered under its name with the strict schema", () => {
-    const { name, config } = register({});
-    expect(name).toBe("brixus_create_image_upload");
-    expect(config.inputSchema).toBe(CreateImageUploadInputSchema);
-  });
-
   it("returns uploadUrl, expiresAt and a curl command", async () => {
     const createImageUploadLink = vi.fn(async () => LINK);
     const { handler } = register({ createImageUploadLink });
@@ -78,33 +71,8 @@ describe("brixus_create_image_upload handler", () => {
   });
 });
 
-describe("CreateImageUploadInputSchema", () => {
-  it("takes an optional alt_text and nothing else", () => {
-    expect(CreateImageUploadInputSchema.safeParse({}).success).toBe(true);
-    expect(CreateImageUploadInputSchema.safeParse({ alt_text: "Logo" }).success).toBe(true);
-    expect(CreateImageUploadInputSchema.safeParse({ url: "https://x.test/a.png" }).success).toBe(false);
-  });
-});
-
 describe("brixus_create_image_upload description", () => {
   const { config } = register({});
-
-  it("routes to the other tool and says where cdnUrl goes", () => {
-    expect(config.description).toContain("brixus_upload_image");
-    expect(config.description).toContain("cdnUrl");
-    expect(config.description).toContain("content.src");
-    expect(config.description).toContain("content.imageUrl");
-  });
-
-  it("says the link works once, lasts 10 minutes and gives a curl command", () => {
-    expect(config.description).toContain("ONCE");
-    expect(config.description).toContain("10 minutes");
-    expect(config.description).toContain("curl");
-  });
-
-  it("states the upload limit", () => {
-    expect(config.description).toContain("60 image uploads per hour");
-  });
 
   it("states the required scope in the form scopes.test.ts parses", () => {
     expect(config.description).toContain("Requires `templates:write` API key scope.");

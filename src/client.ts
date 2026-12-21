@@ -1222,21 +1222,17 @@ export class BrixusClient {
 
   /** POST /v1/assets/upload-from-url -- the server downloads the image (20s budget; the 30s client timeout can still fire). */
   async uploadImageFromUrl(params: { url: string; alt_text?: string }): Promise<Record<string, unknown>> {
-    const body: Record<string, unknown> = { url: params.url };
-    if (params.alt_text !== undefined) body.altText = params.alt_text;
     return this.request<Record<string, unknown>>("/assets/upload-from-url", {
       method: "POST",
-      body: JSON.stringify(body),
+      body: JSON.stringify({ url: params.url, altText: params.alt_text }), // JSON.stringify drops undefined
     });
   }
 
   /** POST /v1/assets/upload-links */
   async createImageUploadLink(params: { alt_text?: string } = {}): Promise<ImageUploadLink> {
-    const body: Record<string, unknown> = {};
-    if (params.alt_text !== undefined) body.altText = params.alt_text;
     return this.request<ImageUploadLink>("/assets/upload-links", {
       method: "POST",
-      body: JSON.stringify(body),
+      body: JSON.stringify({ altText: params.alt_text }),
     });
   }
 

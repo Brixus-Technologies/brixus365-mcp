@@ -35,10 +35,7 @@ Requires \`templates:write\` API key scope.`,
     },
     async (params: UploadImageInput) => {
       try {
-        const result = await client.uploadImageFromUrl({
-          url: params.url,
-          ...(params.alt_text !== undefined && { alt_text: params.alt_text }),
-        });
+        const result = await client.uploadImageFromUrl(params);
         return {
           content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
           structuredContent: result,
