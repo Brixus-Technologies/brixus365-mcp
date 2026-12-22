@@ -65,8 +65,12 @@ export function mapToolErrorMessage(error: unknown): string {
       case "missing_api_key":
         return (
           `Error (${error.code}): ${error.message}\n\n` +
-          "Fix: set BRIXUS365_API_KEY in your MCP server config. Get a key " +
-          "at https://brixus365.com/developers."
+          // Most users connect through the hosted connector (OAuth), where the key is ours to
+          // mint: reconnecting issues a fresh one. Self-hosted users set the env var.
+          "Fix: reconnect Brixus365 in your Claude settings (in ChatGPT, its " +
+          "apps settings) and log in again. Running this MCP server yourself? " +
+          "Set BRIXUS365_API_KEY in its config to a key from " +
+          "https://brixus365.com/developers."
         );
 
       case "key_revoked_upgrade": {
