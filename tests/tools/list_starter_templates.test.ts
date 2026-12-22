@@ -99,6 +99,9 @@ describe("brixus_list_starter_templates handler", () => {
     const result = await handler({});
 
     expect(result.isError).toBe(true);
-    expect(result.content[0]!.text).toContain("Fix: set BRIXUS365_API_KEY");
+    expect(result.content[0]!.text).toContain(
+      "Fix: reconnect Brixus365 in your Claude settings",
+    );
+    expect(result.content[0]!.text).toContain("Set BRIXUS365_API_KEY");
   });
 });
