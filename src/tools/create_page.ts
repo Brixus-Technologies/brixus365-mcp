@@ -7,20 +7,30 @@ export function registerCreatePageTool(server: McpServer, client: BrixusClient):
   server.registerTool(
     "brixus_create_page",
     {
-      title: "Create a landing page from a template",
-      description: `Create a new landing page by cloning a page template.
+      title: "Create a landing page",
+      description: `Create a new landing page, either from a template or from your own content.
 
-This is template-only creation, by design: an API key may send only
-\`name\` and \`templateId\` -- a raw Puck content tree (\`puckData\`/
-\`settings\`) is not accepted from API-key callers, and the call fails with
-a 400 if you try to send either. Use \`brixus_list_page_templates\` first to
-discover a valid \`templateId\` (check \`hasFormSection\` there if you want
-a page that's publishable without further editing).
+Send exactly one of:
+- \`template_id\`: clone a page template. Use \`brixus_list_page_templates\`
+  to find one.
+- \`puck_data\`: build the page yourself from a Puck content tree. The shape is
+  described on the \`puck_data\` field. The tree is checked before anything is
+  saved: a bad one is refused with a 422 that names the block at fault, so fix
+  it and send again.
 
-The created page is always a DRAFT. There is no API-key path to publish a
-page or to replace its content with custom HTML/Puck data -- both require
-signing in to the Brixus365 web editor, where a template's attached form
-(if \`hasFormSection\` was true) also gets wired up.
+\`settings\` (the page's search and sharing details) can go with either.
+
+The safest way to write a tree is to start from a template: create a page
+from one, read it with \`brixus_get_page\`, and copy the exact block shapes
+from its \`puckData\`. Then change the text, images and order, and send the
+result with \`brixus_update_page\`.
+
+To put a form on the page, add a \`PageFormEmbed\` block whose
+\`props.content.formId\` is the id of a published form (see
+\`brixus_list_forms\`). A page with an empty form section cannot be published.
+
+The page is created as a DRAFT and is not public. It goes live only when you
+call \`brixus_publish_page\`.
 
 Requires \`pages:write\` API key scope (Free tier and above; implies read).`,
       inputSchema: CreatePageInputSchema,
@@ -32,10 +42,25 @@ Requires \`pages:write\` API key scope (Free tier and above; implies read).`,
       },
     },
     async (params: CreatePageInput) => {
+      const hasTemplate = params.template_id !== undefined;
+      const hasTree = params.puck_data !== undefined;
+      if (hasTemplate === hasTree) {
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: "Error: send either template_id (to clone a template) or puck_data (to build the page yourself), not both and not neither.",
+            },
+          ],
+          isError: true,
+        };
+      }
       try {
         const result = await client.createPage({
           name: params.name,
-          template_id: params.template_id,
+          ...(params.template_id !== undefined && { template_id: params.template_id }),
+          ...(params.puck_data !== undefined && { puck_data: params.puck_data }),
+          ...(params.settings !== undefined && { settings: params.settings }),
         });
         return {
           content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],

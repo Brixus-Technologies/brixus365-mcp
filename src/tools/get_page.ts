@@ -15,6 +15,14 @@ Returns the page's status, slug, public URL, full Puck content tree
 (SEO, branding, embedded forms), view count, and whether the draft has
 unpublished changes relative to the live version.
 
+\`status\` is \`draft\`, \`publishing\`, \`published\`, \`publish_failed\` or
+\`archived\`. After \`brixus_publish_page\`, call this until it reads
+\`published\` or \`publish_failed\`.
+
+The \`puckData\` of a page made from a template shows the exact block shapes
+the page editor uses. Copy them when you build or change a page with
+\`brixus_create_page\` or \`brixus_update_page\`.
+
 Requires \`pages:read\` or \`pages:write\` API key scope (Free tier and above).
 Use \`brixus_list_pages\` to discover page IDs.`,
       inputSchema: GetPageInputSchema,

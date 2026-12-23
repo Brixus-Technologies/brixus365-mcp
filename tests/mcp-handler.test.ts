@@ -39,12 +39,12 @@ describe("createServer", () => {
     expect(server).toBeInstanceOf(McpServer);
   });
 
-  it("registers exactly 77 tools", () => {
+  it("registers exactly 79 tools", () => {
     const spy = vi.spyOn(McpServer.prototype, "registerTool");
 
     try {
       createServer(makeClient());
-      expect(spy).toHaveBeenCalledTimes(77);
+      expect(spy).toHaveBeenCalledTimes(79);
     } finally {
       spy.mockRestore();
     }
@@ -77,6 +77,9 @@ describe("createServer", () => {
         "brixus_get_email_template",
         "brixus_upload_image",
         "brixus_create_image_upload",
+        "brixus_create_page",
+        "brixus_update_page",
+        "brixus_publish_page",
       ];
 
       for (const name of expectedTools) {

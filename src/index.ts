@@ -90,6 +90,8 @@ import { registerListPagesTool } from "./tools/list_pages.js";
 import { registerListPageTemplatesTool } from "./tools/list_page_templates.js";
 import { registerGetPageTool } from "./tools/get_page.js";
 import { registerCreatePageTool } from "./tools/create_page.js";
+import { registerUpdatePageTool } from "./tools/update_page.js";
+import { registerPublishPageTool } from "./tools/publish_page.js";
 import { registerGetPageAnalyticsTool } from "./tools/get_page_analytics.js";
 
 function readVersion(): string {
@@ -239,6 +241,8 @@ async function main(): Promise<void> {
   registerListPageTemplatesTool(server, client);
   registerGetPageTool(server, client);
   registerCreatePageTool(server, client);
+  registerUpdatePageTool(server, client);
+  registerPublishPageTool(server, client);
   registerGetPageAnalyticsTool(server, client);
 
   const transport = new StdioServerTransport();
