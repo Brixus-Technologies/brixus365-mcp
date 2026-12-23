@@ -47,6 +47,17 @@ sends, and run campaign test emails.
   returns to draft and nothing is sent. From MCP it can't be scheduled or
   sent again afterwards (create a new campaign or use the web app).
 
+### Landing pages
+- `brixus_list_pages`, `brixus_get_page`, `brixus_get_page_analytics` — browse
+  pages, read one (including its content tree) and see its views.
+- `brixus_list_page_templates` — browse the page-template library.
+- `brixus_create_page` — create a draft from a template (`template_id`) or
+  from your own content (`puck_data`, plus optional `settings`).
+- `brixus_update_page` — change a page's name, slug, content or settings.
+  Editing never makes a page public.
+- `brixus_publish_page` — make a page live. Publishing is asynchronous: check
+  `brixus_get_page` for `published` or `publish_failed`.
+
 ## Required API key scopes
 
 | Tool category | Scope needed | Tier |
@@ -56,6 +67,9 @@ sends, and run campaign test emails.
 | Marketing campaign reads (`list`, `get`) | `marketing:read` or `marketing:write` | **Pro / Enterprise only** |
 | Marketing campaign test send | `marketing:write` | **Pro / Enterprise only** |
 | Marketing campaign reschedule / cancel schedule | `marketing:write` | **Pro / Enterprise only** |
+| Landing pages: read | `pages:read` or `pages:write` | All tiers |
+| Landing pages: create and edit | `pages:write` | All tiers |
+| Landing pages: publish | `pages:publish` (`pages:write` does not allow it) | **Paid plans only** |
 
 `marketing:read` and `marketing:write` are shortcut scopes that resolve
 to the underlying RBAC permissions (`marketing:campaigns:read`,

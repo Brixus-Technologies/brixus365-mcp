@@ -23,6 +23,7 @@ export const OAUTH_SCOPES = [
   "templates:write",
   "pages:read",
   "pages:write",
+  "pages:publish",
   "contacts:read",
   "contacts:write",
   "domains:read",

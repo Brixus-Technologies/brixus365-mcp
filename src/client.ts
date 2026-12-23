@@ -1194,18 +1194,54 @@ export class BrixusClient {
   /**
    * POST /v1/marketing/pages/ -- canonical path HAS a trailing slash (the
    * opposite convention from forms). The slashless form is the hidden alias.
+   * Send `template_id` OR `puck_data` (the tool enforces that).
    */
   async createPage(params: {
     name: string;
-    template_id: string;
+    template_id?: string;
+    puck_data?: Record<string, unknown>;
+    settings?: Record<string, unknown>;
   }): Promise<Record<string, unknown>> {
+    const body: Record<string, unknown> = { name: params.name };
+    if (params.template_id !== undefined) body.templateId = params.template_id;
+    if (params.puck_data !== undefined) body.puckData = params.puck_data;
+    if (params.settings !== undefined) body.settings = params.settings;
     return this.request<Record<string, unknown>>("/marketing/pages/", {
       method: "POST",
-      body: JSON.stringify({
-        name: params.name,
-        templateId: params.template_id,
-      }),
+      body: JSON.stringify(body),
     });
+  }
+
+  /**
+   * PATCH /v1/marketing/pages/{lp_id} -- only the fields passed change.
+   * `puck_data` replaces the whole tree; `settings` is merged server-side.
+   */
+  async updatePage(
+    pageId: string,
+    params: {
+      name?: string;
+      slug?: string;
+      puck_data?: Record<string, unknown>;
+      settings?: Record<string, unknown>;
+    },
+  ): Promise<Record<string, unknown>> {
+    const body: Record<string, unknown> = {};
+    if (params.name !== undefined) body.name = params.name;
+    if (params.slug !== undefined) body.slug = params.slug;
+    if (params.puck_data !== undefined) body.puckData = params.puck_data;
+    if (params.settings !== undefined) body.settings = params.settings;
+    return this.request<Record<string, unknown>>(
+      `/marketing/pages/${encodeURIComponent(pageId)}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    );
+  }
+
+  /** POST /v1/marketing/pages/{lp_id}/publish -- async: poll getPage for the outcome. */
+  async publishPage(pageId: string): Promise<Record<string, unknown>> {
+    return this.request<Record<string, unknown>>(
+      `/marketing/pages/${encodeURIComponent(pageId)}/publish`,
+      { method: "POST" },
+    );
   }
 
   /** GET /v1/marketing/pages/{lp_id}/analytics */

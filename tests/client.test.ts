@@ -549,6 +549,61 @@ describe("BrixusClient.updateForm", () => {
   });
 });
 
+describe("BrixusClient page authoring", () => {
+  const PAGE_ID = "123e4567-e89b-12d3-a456-426614174000";
+  const TEMPLATE_ID = "223e4567-e89b-12d3-a456-426614174000";
+
+  function lastCall(fetchFn: typeof fetch): [string, RequestInit] {
+    return (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
+  }
+
+  it("createPage sends templateId for a template clone and nothing else", async () => {
+    const fetchFn = vi.fn(async () => okResponse({ id: PAGE_ID })) as unknown as typeof fetch;
+    await makeClient(fetchFn).createPage({ name: "Promo", template_id: TEMPLATE_ID });
+    const [url, init] = lastCall(fetchFn);
+    expect(url).toBe("https://api.example.test/api/v1/marketing/pages/");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({ name: "Promo", templateId: TEMPLATE_ID });
+  });
+
+  it("createPage sends puckData and settings for a page built from scratch", async () => {
+    const fetchFn = vi.fn(async () => okResponse({ id: PAGE_ID })) as unknown as typeof fetch;
+    await makeClient(fetchFn).createPage({
+      name: "Promo",
+      puck_data: { content: [] },
+      settings: { seo: { title: "Hi" } },
+    });
+    const [, init] = lastCall(fetchFn);
+    expect(JSON.parse(init.body as string)).toEqual({
+      name: "Promo",
+      puckData: { content: [] },
+      settings: { seo: { title: "Hi" } },
+    });
+  });
+
+  it("updatePage PATCHes only the fields passed, with camelCase puckData", async () => {
+    const fetchFn = vi.fn(async () => okResponse({ id: PAGE_ID })) as unknown as typeof fetch;
+    await makeClient(fetchFn).updatePage(PAGE_ID, { slug: "spring-sale", puck_data: { content: [] } });
+    const [url, init] = lastCall(fetchFn);
+    expect(url).toBe(`https://api.example.test/api/v1/marketing/pages/${PAGE_ID}`);
+    expect(init.method).toBe("PATCH");
+    expect(JSON.parse(init.body as string)).toEqual({
+      slug: "spring-sale",
+      puckData: { content: [] },
+    });
+  });
+
+  it("publishPage POSTs to the publish path with no body", async () => {
+    const fetchFn = vi.fn(async () => okResponse({ id: PAGE_ID, status: "publishing" })) as unknown as typeof fetch;
+    const result = await makeClient(fetchFn).publishPage(PAGE_ID);
+    const [url, init] = lastCall(fetchFn);
+    expect(url).toBe(`https://api.example.test/api/v1/marketing/pages/${PAGE_ID}/publish`);
+    expect(init.method).toBe("POST");
+    expect(init.body).toBeUndefined();
+    expect(result).toEqual({ id: PAGE_ID, status: "publishing" });
+  });
+});
+
 describe("BrixusClient image uploads", () => {
   function lastCall(fetchFn: typeof fetch): [string, RequestInit] {
     return (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
