@@ -56,7 +56,8 @@ sends, and run campaign test emails.
 - `brixus_update_page` — change a page's name, slug, content or settings.
   Editing never makes a page public.
 - `brixus_publish_page` — make a page live. Publishing is asynchronous: check
-  `brixus_get_page` for `published` or `publish_failed`.
+  `brixus_get_page` (with `include_content: false`) for `published` or
+  `publish_failed`.
 
 ## Required API key scopes
 

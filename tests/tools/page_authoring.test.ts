@@ -6,6 +6,8 @@ import { PublishPageInputSchema } from "../../src/schemas/publish_page.js";
 import { UpdatePageInputSchema } from "../../src/schemas/update_page.js";
 import { registerCreatePageTool } from "../../src/tools/create_page.js";
 import { registerGetPageTool } from "../../src/tools/get_page.js";
+import { registerGetPageAnalyticsTool } from "../../src/tools/get_page_analytics.js";
+import { registerListPagesTool } from "../../src/tools/list_pages.js";
 import { registerListPageTemplatesTool } from "../../src/tools/list_page_templates.js";
 import { registerPublishPageTool } from "../../src/tools/publish_page.js";
 import { registerUpdatePageTool } from "../../src/tools/update_page.js";
@@ -235,5 +237,50 @@ describe("page tool descriptions that used to say pages are template-only", () =
     expect(config.description).not.toContain("THE way");
     expect(config.description).toContain("puck_data");
     expect(config.description).toContain("brixus_update_page");
+  });
+});
+
+describe("page replies stay small enough to read", () => {
+  const FULL = {
+    id: PAGE_ID,
+    status: "published",
+    hasUnpublishedChanges: true,
+    puckData: TREE,
+    publishedData: TREE,
+    previewHtml: "<!DOCTYPE html>",
+  };
+  const SUMMARY = { id: PAGE_ID, status: "published", hasUnpublishedChanges: true };
+  const api = vi.fn(async () => FULL);
+
+  it("create, update and publish answer without the page's content", async () => {
+    for (const [registerFn, client, args] of [
+      [registerCreatePageTool, { createPage: api }, { name: "x", puck_data: TREE }],
+      [registerUpdatePageTool, { updatePage: api }, { page_id: PAGE_ID, puck_data: TREE }],
+      [registerPublishPageTool, { publishPage: api }, { page_id: PAGE_ID }],
+    ] as const) {
+      const result = await register(registerFn, client).handler(args);
+      expect(result.structuredContent).toEqual(SUMMARY);
+      expect(JSON.parse(result.content![0]!.text)).toEqual(SUMMARY);
+    }
+  });
+
+  it("brixus_get_page returns the saved tree once, or no tree at all", async () => {
+    const { handler } = register(registerGetPageTool, { getPage: api });
+    const full = await handler({ page_id: PAGE_ID });
+    expect(full.structuredContent).toEqual({ ...SUMMARY, puckData: TREE });
+    expect(JSON.parse(full.content![0]!.text)).toEqual({ ...SUMMARY, puckData: TREE });
+    const status = await handler({ page_id: PAGE_ID, include_content: false });
+    expect(status.structuredContent).toEqual(SUMMARY);
+  });
+
+  it("brixus_list_pages keeps the paging and drops each row's rendered page", async () => {
+    const listPages = vi.fn(async () => ({ data: [FULL], total: 1, page: 1, limit: 20, totalPages: 1 }));
+    const result = await register(registerListPagesTool, { listPages }).handler({});
+    expect(result.structuredContent).toEqual({ data: [SUMMARY], total: 1, page: 1, limit: 20, totalPages: 1 });
+  });
+
+  it("brixus_get_page_analytics no longer says submissions are always 0", () => {
+    const { config } = register(registerGetPageAnalyticsTool, {});
+    expect(config.description).not.toContain("always returns 0");
   });
 });

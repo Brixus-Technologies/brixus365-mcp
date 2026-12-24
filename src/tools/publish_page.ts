@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { BrixusClient } from "../client.js";
 import { mapToolErrorMessage } from "../errors.js";
+import { pageSummary } from "../page-output.js";
 import { PublishPageInputSchema, type PublishPageInput } from "../schemas/publish_page.js";
 
 export function registerPublishPageTool(server: McpServer, client: BrixusClient): void {
@@ -13,8 +14,8 @@ or puts the latest edits of an already-published page live. Anyone with the
 link can see it, so check with the user before calling this.
 
 Publishing is asynchronous. The call returns while the page is still being
-built, with \`status\` \`publishing\`. Call \`brixus_get_page\` a few seconds
-later: \`published\` means it is live, \`publish_failed\` means it did not go
+built, with \`status\` \`publishing\`. Call \`brixus_get_page\` with
+\`include_content: false\` a few seconds later: \`published\` means it is live, \`publish_failed\` means it did not go
 out (calling this again retries).
 
 A page is refused with a 422 \`page_not_publishable\` if it has no content, has
@@ -36,7 +37,7 @@ Use \`brixus_list_pages\` to discover page IDs.`,
     },
     async (params: PublishPageInput) => {
       try {
-        const result = await client.publishPage(params.page_id);
+        const result = pageSummary(await client.publishPage(params.page_id));
         return {
           content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
           structuredContent: result,

@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { BrixusClient } from "../client.js";
 import { mapToolErrorMessage } from "../errors.js";
+import { pageSummary } from "../page-output.js";
 import { CreatePageInputSchema, type CreatePageInput } from "../schemas/create_page.js";
 
 export function registerCreatePageTool(server: McpServer, client: BrixusClient): void {
@@ -30,7 +31,8 @@ To put a form on the page, add a \`PageFormEmbed\` block whose
 \`brixus_list_forms\`). A page with an empty form section cannot be published.
 
 The page is created as a DRAFT and is not public. It goes live only when you
-call \`brixus_publish_page\`.
+call \`brixus_publish_page\`. The reply has the page's id, status and address,
+not its content; read that with \`brixus_get_page\`.
 
 Requires \`pages:write\` API key scope (Free tier and above; implies read).`,
       inputSchema: CreatePageInputSchema,
@@ -56,12 +58,13 @@ Requires \`pages:write\` API key scope (Free tier and above; implies read).`,
         };
       }
       try {
-        const result = await client.createPage({
+        const page = await client.createPage({
           name: params.name,
           ...(params.template_id !== undefined && { template_id: params.template_id }),
           ...(params.puck_data !== undefined && { puck_data: params.puck_data }),
           ...(params.settings !== undefined && { settings: params.settings }),
         });
+        const result = pageSummary(page);
         return {
           content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
           structuredContent: result,
