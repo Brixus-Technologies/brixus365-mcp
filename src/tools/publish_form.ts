@@ -11,8 +11,8 @@ export function registerPublishFormTool(server: McpServer, client: BrixusClient)
       description: `Publish a draft form: validates its content and snapshots it, making
 it live and publicly submittable at its hosted/embedded URL.
 
-A form needs exactly one field whose \`props.settings.mapsTo\` is "email" or
-"phone", and a \`SubmitButton\`. Otherwise this fails with a 422
+A form needs a field whose \`props.settings.mapsTo\` is "email" or "phone" (one
+of each is fine, two of the same is not), and a \`SubmitButton\`. Otherwise this fails with a 422
 \`form_not_publishable\` error: fix the content with \`brixus_update_form\`
 before retrying. Retrying without changing the
 content will fail the same way every time.

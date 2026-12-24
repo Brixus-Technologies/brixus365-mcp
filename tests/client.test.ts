@@ -593,6 +593,13 @@ describe("BrixusClient page authoring", () => {
     });
   });
 
+  it("updatePage sends changes to single blocks as blockProps", async () => {
+    const fetchFn = vi.fn(async () => okResponse({ id: PAGE_ID })) as unknown as typeof fetch;
+    const blocks = { title: { content: { text: null } } };
+    await makeClient(fetchFn).updatePage(PAGE_ID, { block_props: blocks });
+    expect(JSON.parse(lastCall(fetchFn)[1].body as string)).toEqual({ blockProps: blocks });
+  });
+
   it("publishPage POSTs to the publish path with no body", async () => {
     const fetchFn = vi.fn(async () => okResponse({ id: PAGE_ID, status: "publishing" })) as unknown as typeof fetch;
     const result = await makeClient(fetchFn).publishPage(PAGE_ID);

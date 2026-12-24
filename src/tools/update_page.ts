@@ -15,7 +15,7 @@ Works on draft and published pages. It cannot archive or delete a page.
 
 \`puck_data\` replaces the whole tree, so fetch the current one with
 \`brixus_get_page\`, change it, and send the complete tree back. To change one
-block, use \`brixus_update_page_block\` instead. \`settings\` are merged into the
+block, use \`brixus_update_page_blocks\` instead. \`settings\` are merged into the
 existing settings.
 
 A broken tree is refused with a 422 naming the block at fault, and nothing

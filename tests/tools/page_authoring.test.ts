@@ -12,7 +12,7 @@ import { registerListPagesTool } from "../../src/tools/list_pages.js";
 import { registerListPageTemplatesTool } from "../../src/tools/list_page_templates.js";
 import { registerPublishPageTool } from "../../src/tools/publish_page.js";
 import { registerUpdatePageTool } from "../../src/tools/update_page.js";
-import { registerUpdatePageBlockTool } from "../../src/tools/update_page_block.js";
+import { registerUpdatePageBlocksTool } from "../../src/tools/update_page_blocks.js";
 
 type Result = {
   content?: { text: string }[];
@@ -315,51 +315,13 @@ describe("brixus_get_page_block_schema", () => {
   });
 });
 
-describe("brixus_update_page_block", () => {
-  const page = () => ({
-    id: PAGE_ID,
-    puckData: {
-      root: { props: {} },
-      content: [{ type: "PageSection", props: { id: "hero" } }],
-      zones: {
-        "hero:content": [
-          { type: "PageHeading", props: { id: "title", content: { text: "Old", level: "1" }, styling: { align: "center" } } },
-          { type: "PageFAQ", props: { id: "faq", items: [{ question: "a", answer: "b" }, { question: "c", answer: "d" }] } },
-        ],
-      },
-    },
-  });
-
-  it("changes only the named props of a block inside a section", async () => {
-    const updatePage = vi.fn(async (_id: string, _patch: Record<string, unknown>) => ({ id: PAGE_ID, warnings: [], puckData: TREE }));
-    const { handler } = register(registerUpdatePageBlockTool, { getPage: vi.fn(async () => page()), updatePage });
-    const result = await handler({
-      page_id: PAGE_ID,
-      block_id: "title",
-      props: { id: "other", content: { text: "New" } },
-    });
+describe("brixus_update_page_blocks", () => {
+  it("sends only the named blocks, for the API to merge", async () => {
+    const updatePage = vi.fn(async () => ({ id: PAGE_ID, warnings: [], puckData: TREE }));
+    const { handler } = register(registerUpdatePageBlocksTool, { updatePage });
+    const blocks = { title: { content: { text: "New" } }, cta: { styling: { marginBottom: null } } };
+    const result = await handler({ page_id: PAGE_ID, blocks });
+    expect(updatePage).toHaveBeenCalledWith(PAGE_ID, { block_props: blocks });
     expect(result.structuredContent).toEqual({ id: PAGE_ID, warnings: [] });
-
-    const expected = page().puckData;
-    expected.zones["hero:content"][0]!.props.content!.text = "New";
-    expect(updatePage).toHaveBeenCalledWith(PAGE_ID, { puck_data: expected });
-  });
-
-  it("replaces a list whole", async () => {
-    const updatePage = vi.fn(async (_id: string, _patch: Record<string, unknown>) => ({ id: PAGE_ID }));
-    const { handler } = register(registerUpdatePageBlockTool, { getPage: vi.fn(async () => page()), updatePage });
-    const items = [{ question: "e", answer: "f" }];
-    await handler({ page_id: PAGE_ID, block_id: "faq", props: { items } });
-    const sent = updatePage.mock.calls[0]![1] as { puck_data: ReturnType<typeof page>["puckData"] };
-    expect(sent.puck_data.zones["hero:content"][1]!.props.items).toEqual(items);
-  });
-
-  it("lists the page's blocks, and saves nothing, when the id is wrong", async () => {
-    const updatePage = vi.fn();
-    const { handler } = register(registerUpdatePageBlockTool, { getPage: vi.fn(async () => page()), updatePage });
-    const result = await handler({ page_id: PAGE_ID, block_id: "headline", props: {} });
-    expect(result.isError).toBe(true);
-    expect(result.content![0]!.text).toContain("title (PageHeading)");
-    expect(updatePage).not.toHaveBeenCalled();
   });
 });

@@ -84,7 +84,7 @@ export const CreateFormInputSchema = z.object({
         '{"type": "TextField", "props": {"id": "email", "content": {"label": "Email", "placeholder": "you@example.com", "fieldType": "email"}, "settings": {"required": true, "mapsTo": "email"}, "styling": {"inputFontSize": "16px"}}}, ' +
         '{"type": "SubmitButton", "props": {"id": "submit", "content": {"label": "Subscribe"}, "styling": {"align": "full", "backgroundColor": "#2563eb", "textColor": "#ffffff"}}}' +
         '], "zones": {}}`. ' +
-        "To publish, exactly one field needs `settings.mapsTo` set to 'email' or 'phone', and there must be a SubmitButton. " +
+        "To publish, a form needs a field with `settings.mapsTo` 'email', or one with 'phone' (or one of each, never two of the same), and a SubmitButton. " +
         "`mapsTo` also takes 'name', or 'none' for any other question. `fieldType` is text, email, phone, name, url or number. " +
         "Other blocks: Heading and Text (`content.text`), TextArea, Select, Checkbox (`content.label`). " +
         "Keep `inputFontSize` at 16px or more: iPhones zoom in on anything smaller. " +

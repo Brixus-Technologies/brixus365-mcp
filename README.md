@@ -58,7 +58,7 @@ sends, and run campaign test emails.
 - `brixus_update_page` — change a page's name, slug, content or settings.
   Editing never makes a page public. The reply warns about fields a block
   ignores and links that will not work.
-- `brixus_update_page_block` — change one block without sending the whole page.
+- `brixus_update_page_blocks` — change one or more blocks without sending the whole page.
 - `brixus_publish_page` — make a page live. Publishing is asynchronous: check
   `brixus_get_page` (with `include_content: false`) for `published` or
   `publish_failed`.

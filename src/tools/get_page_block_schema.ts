@@ -17,8 +17,9 @@ have is ignored, so a guessed name means a dead link or missing text.
 
 Each block has:
 - \`fields\`: keyed by the path inside \`props\`, so \`content.href\` goes in
-  \`{"content": {"href": "..."}}\`. \`example\` is what the editor starts with;
-  a block does not fall back to it when you leave the field out.
+  \`{"content": {"href": "..."}}\`. \`example\` is what the editor starts with.
+  Where \`shownIfLeftOut\` is true, a page that leaves the field out goes live
+  with that sample text: set it, or send \`""\` to hide it.
 - \`zones\`: the slots that hold other blocks, under the tree's
   \`zones["<block id>:<zone>"]\`.
 - \`notes\`: what to know before using it, such as what goes wrong on phones.

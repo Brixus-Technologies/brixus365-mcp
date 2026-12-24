@@ -20,7 +20,7 @@ Send exactly one of:
 
 The reply lists \`warnings\`: fields a block ignores, links that will not work
 and blocks that are not shown. The page is saved, but it will look wrong until
-you fix them with \`brixus_update_page\` or \`brixus_update_page_block\`.
+you fix them with \`brixus_update_page\` or \`brixus_update_page_blocks\`.
 
 \`settings\` (the page's search and sharing details) can go with either.
 

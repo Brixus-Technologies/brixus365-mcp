@@ -92,7 +92,7 @@ import { registerGetPageTool } from "./tools/get_page.js";
 import { registerGetPageBlockSchemaTool } from "./tools/get_page_block_schema.js";
 import { registerCreatePageTool } from "./tools/create_page.js";
 import { registerUpdatePageTool } from "./tools/update_page.js";
-import { registerUpdatePageBlockTool } from "./tools/update_page_block.js";
+import { registerUpdatePageBlocksTool } from "./tools/update_page_blocks.js";
 import { registerPublishPageTool } from "./tools/publish_page.js";
 import { registerGetPageAnalyticsTool } from "./tools/get_page_analytics.js";
 
@@ -245,7 +245,7 @@ async function main(): Promise<void> {
   registerGetPageBlockSchemaTool(server, client);
   registerCreatePageTool(server, client);
   registerUpdatePageTool(server, client);
-  registerUpdatePageBlockTool(server, client);
+  registerUpdatePageBlocksTool(server, client);
   registerPublishPageTool(server, client);
   registerGetPageAnalyticsTool(server, client);
 
