@@ -29,6 +29,8 @@ your own code in \`PageCustomHTML\`: read its notes in the schema, and use it
 only when no other block does the job. A template is a good starting point:
 create a page from one, then change its text and images.
 
+Do not make up prices, reviews or customer quotes. Ask for them, or leave them out.
+
 To put a form on the page, add a \`PageFormEmbed\` block whose
 \`props.content.formId\` is the id of a published form (see
 \`brixus_list_forms\`). A page with an empty form section cannot be published.

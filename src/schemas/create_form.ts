@@ -53,7 +53,7 @@ const FormSettingsSchema = z.object({
   consent_text: z
     .string()
     .optional()
-    .describe("Label text shown next to the consent checkbox."),
+    .describe("Label text shown next to the consent checkbox. The checkbox is drawn under the form when consent_required is true; do not add a Checkbox block for it."),
   consent_required: z
     .boolean()
     .optional()
@@ -86,7 +86,7 @@ export const CreateFormInputSchema = z.object({
         '], "zones": {}}`. ' +
         "To publish, exactly one field needs `settings.mapsTo` set to 'email' or 'phone', and there must be a SubmitButton. " +
         "`mapsTo` also takes 'name', or 'none' for any other question. `fieldType` is text, email, phone, name, url or number. " +
-        "Other blocks: Heading and Text (`content.text`), TextArea, Select, Checkbox. " +
+        "Other blocks: Heading and Text (`content.text`), TextArea, Select, Checkbox (`content.label`). " +
         "Keep `inputFontSize` at 16px or more: iPhones zoom in on anything smaller. " +
         "Omit to create an empty draft you fill in later in Brixus365. Capped at 2MB.",
     ),

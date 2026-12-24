@@ -7,5 +7,7 @@ type Page = Record<string, unknown>;
  */
 export function pageSummary(page: Page): Page {
   const { puckData: _draft, publishedData: _live, previewHtml: _html, ...summary } = page;
+  // null means this call did not check the content: only create and update do.
+  if (summary.warnings === null) delete summary.warnings;
   return summary;
 }
