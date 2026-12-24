@@ -12,9 +12,11 @@ export function registerCreateFormTool(server: McpServer, client: BrixusClient):
 it is not publicly submittable until you call \`brixus_publish_form\` on the
 returned form ID.
 
-\`puck_data\` is a freeform Puck editor JSON tree (forms have no raw-HTML
-atom, so an arbitrary tree is safe to accept from an API key). Omit it to
-create an empty draft you can fill in later via the dashboard.
+\`puck_data\` holds the form's fields; its description has a working example to
+start from. Omit it to create an empty draft you can fill in later in Brixus365.
+
+To use the form on a landing page: publish it, then put its id in the page's
+\`PageFormEmbed\` block, \`props.content.formId\`.
 
 If the tenant has reached its form limit, this fails with a 403
 \`form_quota_exceeded\` error whose details include \`used\`, \`limit\`, and

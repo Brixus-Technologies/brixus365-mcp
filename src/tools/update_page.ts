@@ -14,9 +14,13 @@ export function registerUpdatePageTool(server: McpServer, client: BrixusClient):
 Works on draft and published pages. It cannot archive or delete a page.
 
 \`puck_data\` replaces the whole tree, so fetch the current one with
-\`brixus_get_page\`, change it, and send the complete tree back. \`settings\` are
-merged into the existing settings. The tree is checked before it is saved: a
-bad one is refused with a 422 naming the block at fault, and nothing changes.
+\`brixus_get_page\`, change it, and send the complete tree back. To change one
+block, use \`brixus_update_page_block\` instead. \`settings\` are merged into the
+existing settings.
+
+A broken tree is refused with a 422 naming the block at fault, and nothing
+changes. Otherwise the reply lists \`warnings\`: fields a block ignores, links
+that will not work and blocks that are not shown. Fix those before you publish.
 
 Editing never makes anything public. A published page keeps serving its
 published content until \`brixus_publish_page\` is called again, so changed

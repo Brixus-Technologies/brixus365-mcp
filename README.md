@@ -51,10 +51,14 @@ sends, and run campaign test emails.
 - `brixus_list_pages`, `brixus_get_page`, `brixus_get_page_analytics` — browse
   pages, read one (including its content tree) and see its views.
 - `brixus_list_page_templates` — browse the page-template library.
+- `brixus_get_page_block_schema` — the blocks a page is built from and the
+  exact fields each one takes.
 - `brixus_create_page` — create a draft from a template (`template_id`) or
   from your own content (`puck_data`, plus optional `settings`).
 - `brixus_update_page` — change a page's name, slug, content or settings.
-  Editing never makes a page public.
+  Editing never makes a page public. The reply warns about fields a block
+  ignores and links that will not work.
+- `brixus_update_page_block` — change one block without sending the whole page.
 - `brixus_publish_page` — make a page live. Publishing is asynchronous: check
   `brixus_get_page` (with `include_content: false`) for `published` or
   `publish_failed`.

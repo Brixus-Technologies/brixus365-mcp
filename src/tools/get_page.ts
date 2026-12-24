@@ -23,9 +23,7 @@ need the status or details.
 \`archived\`. After \`brixus_publish_page\`, call this with
 \`include_content: false\` until it reads \`published\` or \`publish_failed\`.
 
-The \`puckData\` of a page made from a template shows the exact block shapes
-the page editor uses. Copy them when you build or change a page with
-\`brixus_create_page\` or \`brixus_update_page\`.
+Every block's fields are described by \`brixus_get_page_block_schema\`.
 
 Requires \`pages:read\` or \`pages:write\` API key scope (Free tier and above).
 Use \`brixus_list_pages\` to discover page IDs.`,

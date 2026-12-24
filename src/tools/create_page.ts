@@ -14,17 +14,20 @@ export function registerCreatePageTool(server: McpServer, client: BrixusClient):
 Send exactly one of:
 - \`template_id\`: clone a page template. Use \`brixus_list_page_templates\`
   to find one.
-- \`puck_data\`: build the page yourself from a Puck content tree. The shape is
-  described on the \`puck_data\` field. The tree is checked before anything is
-  saved: a bad one is refused with a 422 that names the block at fault, so fix
-  it and send again.
+- \`puck_data\`: build the page yourself from a Puck content tree. Call
+  \`brixus_get_page_block_schema\` first for the blocks and their exact fields.
+  A broken tree is refused with a 422 that names the block at fault.
+
+The reply lists \`warnings\`: fields a block ignores, links that will not work
+and blocks that are not shown. The page is saved, but it will look wrong until
+you fix them with \`brixus_update_page\` or \`brixus_update_page_block\`.
 
 \`settings\` (the page's search and sharing details) can go with either.
 
-The safest way to write a tree is to start from a template: create a page
-from one, read it with \`brixus_get_page\`, and copy the exact block shapes
-from its \`puckData\`. Then change the text, images and order, and send the
-result with \`brixus_update_page\`.
+Most visitors are on phones. Every block fits a phone screen by itself, except
+your own code in \`PageCustomHTML\`: read its notes in the schema, and use it
+only when no other block does the job. A template is a good starting point:
+create a page from one, then change its text and images.
 
 To put a form on the page, add a \`PageFormEmbed\` block whose
 \`props.content.formId\` is the id of a published form (see
@@ -60,6 +63,7 @@ Requires \`pages:write\` API key scope (Free tier and above; implies read).`,
       try {
         const page = await client.createPage({
           name: params.name,
+          ...(params.slug !== undefined && { slug: params.slug }),
           ...(params.template_id !== undefined && { template_id: params.template_id }),
           ...(params.puck_data !== undefined && { puck_data: params.puck_data }),
           ...(params.settings !== undefined && { settings: params.settings }),

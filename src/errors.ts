@@ -162,10 +162,12 @@ export function mapToolErrorMessage(error: unknown): string {
         // (campaigns, domains, webhooks, etc).
         return (
           `Error (${error.code}): ${error.message}\n\n` +
-          "Fix: create or update an API key with one of the listed scopes " +
-          "at https://app.brixus365.com/settings/api-keys. " +
-          "Some scopes (e.g. marketing:read, marketing:write, webhooks:*) " +
-          "require a Pro or Enterprise account."
+          // Same split as invalid_api_key: connector users have no key of their own to edit.
+          "Fix: reconnect Brixus365 in your Claude settings (in ChatGPT, its " +
+          "apps settings) and allow this permission when asked. Using your own API " +
+          "key? Add one of the listed scopes at " +
+          "https://app.brixus365.com/settings/api-keys. " +
+          "Some permissions, such as publishing pages and campaigns, need a paid plan."
         );
 
       case "api_key_required":

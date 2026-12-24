@@ -37,6 +37,16 @@ export const CreatePageInputSchema = z.object({
     .min(1)
     .max(255)
     .describe("Page name (internal, not shown to visitors)."),
+  slug: z
+    .string()
+    .min(3)
+    .max(200)
+    .optional()
+    .describe(
+      "The last part of the page's public address: 'spring-sale' gives https://pages.brixus365.com/spring-sale. " +
+        "Lowercase letters, numbers and hyphens. Ask the user which address they want: it cannot change once the page is published. " +
+        "Left out, it is made from `name` plus random characters. Refused if another page already uses it.",
+    ),
   template_id: z
     .string()
     .uuid()
@@ -55,10 +65,8 @@ export const CreatePageInputSchema = z.object({
         "`content` holds the top-level blocks, normally PageSection blocks. A block's children go in " +
         "`zones`, under the key `<parent block id>:<zone name>`: PageSection has the zone `content`, " +
         'PageColumns has `col-1`, `col-2` and so on, so a heading inside the section with id `hero` goes in `zones["hero:content"]`. ' +
-        "Block ids must be unique across the whole tree. Types start with `Page` (PageSection, PageHeading, PageText, " +
-        "PageImage, PageButton, PageFormEmbed and others); an unknown type is refused with the full list. " +
-        "The exact `content` and `styling` fields differ per type, so the easiest way to get them right is to create a page " +
-        "from a template and read it back with `brixus_get_page`. Send this OR `template_id`, not both. Capped at 2MB.",
+        "Block ids must be unique across the whole tree. " +
+        "The fields differ per block: get the exact names from `brixus_get_page_block_schema`, do not guess them. Send this OR `template_id`, not both. Capped at 2MB.",
     ),
   settings: PageSettingsSchema
     .optional()
