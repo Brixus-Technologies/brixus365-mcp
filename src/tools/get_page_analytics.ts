@@ -13,11 +13,10 @@ export function registerGetPageAnalyticsTool(server: McpServer, client: BrixusCl
       title: "Get page analytics",
       description: `Get view and form-conversion analytics for a landing page.
 
-Returns \`views\` (from the page's view counter), \`formSubmissions\`, and
-\`conversionRate\`. Note: \`formSubmissions\` is deferred to a future beacon
-infrastructure release and currently always returns 0, so
-\`conversionRate\` will read as 0 until that ships -- \`views\` is accurate
-today.
+Returns \`views\`, \`formSubmissions\` and \`conversionRate\` (submissions
+divided by views: 0.25 means 25%). \`views\` counts the same visitor at most
+once a minute. \`formSubmissions\` adds up every submission of the forms on the
+page, so a form that is also used elsewhere brings those submissions with it.
 
 Requires \`pages:read\` or \`pages:write\` API key scope (Free tier and above).
 Use \`brixus_list_pages\` to discover page IDs.`,

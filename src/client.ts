@@ -1183,6 +1183,11 @@ export class BrixusClient {
     });
   }
 
+  /** GET /v1/marketing/pages/blocks -- every block a page can use and its fields. */
+  async getPageBlocks(): Promise<Record<string, unknown>> {
+    return this.request<Record<string, unknown>>("/marketing/pages/blocks", { method: "GET" });
+  }
+
   /** GET /v1/marketing/pages/{lp_id} */
   async getPage(pageId: string): Promise<Record<string, unknown>> {
     return this.request<Record<string, unknown>>(
@@ -1198,11 +1203,13 @@ export class BrixusClient {
    */
   async createPage(params: {
     name: string;
+    slug?: string;
     template_id?: string;
     puck_data?: Record<string, unknown>;
     settings?: Record<string, unknown>;
   }): Promise<Record<string, unknown>> {
     const body: Record<string, unknown> = { name: params.name };
+    if (params.slug !== undefined) body.slug = params.slug;
     if (params.template_id !== undefined) body.templateId = params.template_id;
     if (params.puck_data !== undefined) body.puckData = params.puck_data;
     if (params.settings !== undefined) body.settings = params.settings;
@@ -1222,6 +1229,8 @@ export class BrixusClient {
       name?: string;
       slug?: string;
       puck_data?: Record<string, unknown>;
+      /** Changes to single blocks, by block id. The API merges them into the saved page. */
+      block_props?: Record<string, Record<string, unknown>>;
       settings?: Record<string, unknown>;
     },
   ): Promise<Record<string, unknown>> {
@@ -1229,6 +1238,7 @@ export class BrixusClient {
     if (params.name !== undefined) body.name = params.name;
     if (params.slug !== undefined) body.slug = params.slug;
     if (params.puck_data !== undefined) body.puckData = params.puck_data;
+    if (params.block_props !== undefined) body.blockProps = params.block_props;
     if (params.settings !== undefined) body.settings = params.settings;
     return this.request<Record<string, unknown>>(
       `/marketing/pages/${encodeURIComponent(pageId)}`,

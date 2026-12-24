@@ -39,12 +39,12 @@ describe("createServer", () => {
     expect(server).toBeInstanceOf(McpServer);
   });
 
-  it("registers exactly 79 tools", () => {
+  it("registers exactly 81 tools", () => {
     const spy = vi.spyOn(McpServer.prototype, "registerTool");
 
     try {
       createServer(makeClient());
-      expect(spy).toHaveBeenCalledTimes(79);
+      expect(spy).toHaveBeenCalledTimes(81);
     } finally {
       spy.mockRestore();
     }

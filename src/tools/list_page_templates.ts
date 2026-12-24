@@ -14,10 +14,10 @@ export function registerListPageTemplatesTool(server: McpServer, client: BrixusC
       title: "List page templates",
       description: `Browse the page-template library used to create new landing pages.
 
-Use it to find a valid \`templateId\` for \`brixus_create_page\`. You can also
-build a page from your own content with \`puck_data\`; a template is still the
-best starting point, because the page it creates shows the exact block shapes
-(read it with \`brixus_get_page\`). Each entry includes \`hasFormSection\`: true
+Use it to find a valid \`templateId\` for \`brixus_create_page\`. \`tags\` say what
+each one is for, such as "Link in bio" or "Sales & offers". You can also build
+a page from your own content with \`puck_data\`. Change a page made from a
+template with \`brixus_update_page_blocks\` or \`brixus_update_page\`. Each entry includes \`hasFormSection\`: true
 means the template ships with a form section that clones unattached, so a page
 created from it cannot be published until a form is attached: set the
 \`PageFormEmbed\` block's \`props.content.formId\` to a form's id with

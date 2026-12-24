@@ -53,7 +53,7 @@ const FormSettingsSchema = z.object({
   consent_text: z
     .string()
     .optional()
-    .describe("Label text shown next to the consent checkbox."),
+    .describe("Label text shown next to the consent checkbox. The checkbox is drawn under the form when consent_required is true; do not add a Checkbox block for it."),
   consent_required: z
     .boolean()
     .optional()
@@ -79,7 +79,16 @@ export const CreateFormInputSchema = z.object({
     .record(z.unknown())
     .optional()
     .describe(
-      "Puck editor JSON tree describing the form's fields and layout. Freeform object -- pass the exact structure returned by a prior `brixus_get_form` call, or omit to create an empty draft you fill in later via the dashboard. Capped at 2MB.",
+      "The form's fields as a Puck JSON tree. A working signup form: " +
+        '`{"root": {"props": {}}, "content": [' +
+        '{"type": "TextField", "props": {"id": "email", "content": {"label": "Email", "placeholder": "you@example.com", "fieldType": "email"}, "settings": {"required": true, "mapsTo": "email"}, "styling": {"inputFontSize": "16px"}}}, ' +
+        '{"type": "SubmitButton", "props": {"id": "submit", "content": {"label": "Subscribe"}, "styling": {"align": "full", "backgroundColor": "#2563eb", "textColor": "#ffffff"}}}' +
+        '], "zones": {}}`. ' +
+        "To publish, a form needs a field with `settings.mapsTo` 'email', or one with 'phone' (or one of each, never two of the same), and a SubmitButton. " +
+        "`mapsTo` also takes 'name', or 'none' for any other question. `fieldType` is text, email, phone, name, url or number. " +
+        "Other blocks: Heading and Text (`content.text`), TextArea, Select, Checkbox (`content.label`). " +
+        "Keep `inputFontSize` at 16px or more: iPhones zoom in on anything smaller. " +
+        "Omit to create an empty draft you fill in later in Brixus365. Capped at 2MB.",
     ),
   settings: FormSettingsSchema
     .optional()

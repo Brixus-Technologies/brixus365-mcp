@@ -6,9 +6,13 @@ import { PublishPageInputSchema } from "../../src/schemas/publish_page.js";
 import { UpdatePageInputSchema } from "../../src/schemas/update_page.js";
 import { registerCreatePageTool } from "../../src/tools/create_page.js";
 import { registerGetPageTool } from "../../src/tools/get_page.js";
+import { registerGetPageBlockSchemaTool } from "../../src/tools/get_page_block_schema.js";
+import { registerGetPageAnalyticsTool } from "../../src/tools/get_page_analytics.js";
+import { registerListPagesTool } from "../../src/tools/list_pages.js";
 import { registerListPageTemplatesTool } from "../../src/tools/list_page_templates.js";
 import { registerPublishPageTool } from "../../src/tools/publish_page.js";
 import { registerUpdatePageTool } from "../../src/tools/update_page.js";
+import { registerUpdatePageBlocksTool } from "../../src/tools/update_page_blocks.js";
 
 type Result = {
   content?: { text: string }[];
@@ -48,6 +52,14 @@ describe("brixus_create_page", () => {
     const result = await handler({ name: "Promo", template_id: TEMPLATE_ID });
     expect(result.isError).toBeFalsy();
     expect(createPage).toHaveBeenCalledWith({ name: "Promo", template_id: TEMPLATE_ID });
+  });
+
+  it("passes the chosen address on, and the warnings back", async () => {
+    const createPage = vi.fn(async () => ({ id: PAGE_ID, warnings: ["content.url is ignored."], puckData: TREE }));
+    const { handler } = register(registerCreatePageTool, { createPage });
+    const result = await handler({ name: "Promo", slug: "spring-sale", puck_data: TREE });
+    expect(createPage).toHaveBeenCalledWith({ name: "Promo", slug: "spring-sale", puck_data: TREE });
+    expect(result.structuredContent).toEqual({ id: PAGE_ID, warnings: ["content.url is ignored."] });
   });
 
   it("builds from puck_data and settings", async () => {
@@ -223,10 +235,10 @@ describe("brixus_publish_page", () => {
 });
 
 describe("page tool descriptions that used to say pages are template-only", () => {
-  it("brixus_get_page lists the statuses and points at the block shapes", () => {
+  it("brixus_get_page lists the statuses and points at the block schema", () => {
     const { config } = register(registerGetPageTool, {});
     expect(config.description).toContain("publish_failed");
-    expect(config.description).toContain("exact block shapes");
+    expect(config.description).toContain("brixus_get_page_block_schema");
   });
 
   it("brixus_list_page_templates no longer claims templates are the only way", () => {
@@ -235,5 +247,81 @@ describe("page tool descriptions that used to say pages are template-only", () =
     expect(config.description).not.toContain("THE way");
     expect(config.description).toContain("puck_data");
     expect(config.description).toContain("brixus_update_page");
+  });
+});
+
+describe("page replies stay small enough to read", () => {
+  const FULL = {
+    id: PAGE_ID,
+    status: "published",
+    hasUnpublishedChanges: true,
+    puckData: TREE,
+    publishedData: TREE,
+    previewHtml: "<!DOCTYPE html>",
+  };
+  const SUMMARY = { id: PAGE_ID, status: "published", hasUnpublishedChanges: true };
+  const api = vi.fn(async () => FULL);
+
+  it("create, update and publish answer without the page's content", async () => {
+    for (const [registerFn, client, args] of [
+      [registerCreatePageTool, { createPage: api }, { name: "x", puck_data: TREE }],
+      [registerUpdatePageTool, { updatePage: api }, { page_id: PAGE_ID, puck_data: TREE }],
+      [registerPublishPageTool, { publishPage: api }, { page_id: PAGE_ID }],
+    ] as const) {
+      const result = await register(registerFn, client).handler(args);
+      expect(result.structuredContent).toEqual(SUMMARY);
+      expect(JSON.parse(result.content![0]!.text)).toEqual(SUMMARY);
+    }
+  });
+
+  it("brixus_get_page returns the saved tree once, or no tree at all", async () => {
+    const { handler } = register(registerGetPageTool, { getPage: api });
+    const full = await handler({ page_id: PAGE_ID });
+    expect(full.structuredContent).toEqual({ ...SUMMARY, puckData: TREE });
+    expect(JSON.parse(full.content![0]!.text)).toEqual({ ...SUMMARY, puckData: TREE });
+    const status = await handler({ page_id: PAGE_ID, include_content: false });
+    expect(status.structuredContent).toEqual(SUMMARY);
+  });
+
+  it("brixus_list_pages keeps the paging and drops each row's rendered page", async () => {
+    const listPages = vi.fn(async () => ({ data: [FULL], total: 1, page: 1, limit: 20, totalPages: 1 }));
+    const result = await register(registerListPagesTool, { listPages }).handler({});
+    expect(result.structuredContent).toEqual({ data: [SUMMARY], total: 1, page: 1, limit: 20, totalPages: 1 });
+  });
+
+  it("brixus_get_page_analytics no longer says submissions are always 0", () => {
+    const { config } = register(registerGetPageAnalyticsTool, {});
+    expect(config.description).not.toContain("always returns 0");
+  });
+});
+
+describe("brixus_get_page_block_schema", () => {
+  const BLOCKS = { PageText: { label: "Text", fields: {} }, PageButton: { label: "Button", fields: {} } };
+  const { handler } = register(registerGetPageBlockSchemaTool, {
+    getPageBlocks: vi.fn(async () => ({ blocks: BLOCKS })),
+  });
+
+  it("returns every block, or only the ones asked for", async () => {
+    expect((await handler({})).structuredContent).toEqual({ blocks: BLOCKS });
+    expect((await handler({ block_types: ["PageButton"] })).structuredContent).toEqual({
+      blocks: { PageButton: BLOCKS.PageButton },
+    });
+  });
+
+  it("names the real blocks when one does not exist", async () => {
+    const result = await handler({ block_types: ["PageCarousel"] });
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toContain("PageText, PageButton");
+  });
+});
+
+describe("brixus_update_page_blocks", () => {
+  it("sends only the named blocks, for the API to merge", async () => {
+    const updatePage = vi.fn(async () => ({ id: PAGE_ID, warnings: [], puckData: TREE }));
+    const { handler } = register(registerUpdatePageBlocksTool, { updatePage });
+    const blocks = { title: { content: { text: "New" } }, cta: { styling: { marginBottom: null } } };
+    const result = await handler({ page_id: PAGE_ID, blocks });
+    expect(updatePage).toHaveBeenCalledWith(PAGE_ID, { block_props: blocks });
+    expect(result.structuredContent).toEqual({ id: PAGE_ID, warnings: [] });
   });
 });
