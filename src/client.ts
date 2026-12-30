@@ -548,14 +548,16 @@ export class BrixusClient {
   async listWebhooks(params: {
     skip?: number;
     limit?: number;
-  } = {}): Promise<Record<string, unknown>> {
-    return this.request<Record<string, unknown>>("/webhooks", {
+  } = {}): Promise<{ webhooks: Record<string, unknown>[] }> {
+    // The API answers with a bare array; a tool result has to be an object.
+    const webhooks = await this.request<Record<string, unknown>[]>("/webhooks", {
       method: "GET",
       query: {
         skip: params.skip,
         limit: params.limit,
       },
     });
+    return { webhooks };
   }
 
   /** POST /v1/webhooks */
