@@ -16,7 +16,8 @@ export function registerGetFormAnalyticsTool(server: McpServer, client: BrixusCl
 submissions for a form.
 
 Returns \`views\`, \`submissions\`, \`conversionRate\` (submissions / views,
-0 if no views), and \`recentSubmissions\` -- each with status,
+0 if no views, null when there are more submissions than views), and
+\`recentSubmissions\` -- each with status,
 \`resolvedEmail\`, \`resolvedName\`, and the raw \`submissionData\`. Filter
 \`recentSubmissions\` by outcome with \`submission_status\`.
 
