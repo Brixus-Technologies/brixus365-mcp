@@ -15,8 +15,11 @@ export function registerGetPageAnalyticsTool(server: McpServer, client: BrixusCl
 
 Returns \`views\`, \`formSubmissions\` and \`conversionRate\` (submissions
 divided by views: 0.25 means 25%). \`views\` counts the same visitor at most
-once a minute. \`formSubmissions\` adds up every submission of the forms on the
-page, so a form that is also used elsewhere brings those submissions with it.
+once a minute. \`formSubmissions\` counts the submissions made on this page; the
+form's own total is in \`brixus_get_form_analytics\`. Submissions from before
+2 January 2027 have no page, and a page counts new ones only once it has been
+published after that date. \`conversionRate\` is null when there are more
+submissions than views: say there is no rate, don't work one out.
 
 Requires \`pages:read\` or \`pages:write\` API key scope (Free tier and above).
 Use \`brixus_list_pages\` to discover page IDs.`,
